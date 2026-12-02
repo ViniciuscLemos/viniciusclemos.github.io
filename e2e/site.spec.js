@@ -35,6 +35,18 @@ test('a project can be shared by its link', async ({ page, context }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/\?lang=pt#trail$/);
 });
 
+test('the details walk to the next project, by button or arrow key, inside the filter', async ({ page }) => {
+  await page.goto('/#trail');
+  await expect(page.getByRole('dialog', { name: 'trail' })).toBeVisible();
+  const next = page.getByRole('navigation', { name: 'Other projects' }).getByRole('button', { name: /^Next: / });
+  const name = (await next.innerText()).replace('Next: ', '');
+  await next.click();
+  await expect(page.getByRole('dialog', { name })).toBeVisible();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('dialog', { name: 'trail' })).toBeVisible();
+  await expect(page).toHaveURL(/#trail$/);
+});
+
 test('a project without a live site only links to the code', async ({ page }) => {
   await page.goto('/#recon');
   const dialog = page.getByRole('dialog', { name: /recon/ });

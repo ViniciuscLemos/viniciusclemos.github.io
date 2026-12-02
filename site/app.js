@@ -91,10 +91,45 @@ function copyLink(project) {
   return el('span', {}, button, said);
 }
 
+// the projects the grid shows now (the filter counts), in order, to walk through them
+// without closing the details
+const showing = () => FEATURED.filter((p) => current === 'all' || p.tags.includes(current));
+
+function step(project, by) {
+  const list = showing();
+  const at = list.findIndex((p) => p.id === project.id);
+  return list.length > 1 && at !== -1 ? list[(at + by + list.length) % list.length] : null;
+}
+
+function neighbours(project) {
+  const before = step(project, -1);
+  const after = step(project, 1);
+  if (!before || !after) return null;
+  // the details are drawn again, so the focus goes to the same button in the new ones
+  const go = (other, label, side) =>
+    el('button', {
+      type: 'button',
+      className: `button ghost ${side}`,
+      onclick: () => {
+        openProject(other);
+        dialog.querySelector(`.neighbours .${side}`)?.focus();
+      },
+    }, `${label}: ${local(other).name}`);
+  return el('nav', { className: 'neighbours', ariaLabel: t('otherProjects') }, go(before, t('previous'), 'before'), go(after, t('next'), 'after'));
+}
+
 // the details of one project, in a <dialog>: the browser already handles Esc, keeps the
 // focus inside and gives it back to the card when it closes
 const dialog = document.getElementById('project-dialog');
 let shown = null;
+
+// the arrow keys do the same, unless the focus is somewhere they mean something else
+document.addEventListener('keydown', (event) => {
+  if (!dialog.open || !shown || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return;
+  if (event.target.closest?.('input, textarea')) return;
+  const other = step(shown, event.key === 'ArrowLeft' ? -1 : 1);
+  if (other) openProject(other);
+});
 
 function openProject(project, { push = true } = {}) {
   shown = project;
@@ -120,6 +155,7 @@ function openProject(project, { push = true } = {}) {
       // only the ones on Render's free plan sleep; GitHub Pages answers right away
       p.live?.includes('onrender.com') ? el('p', { className: 'note' }, t('wakeUp')) : null,
       links,
+      neighbours(project),
     ),
   );
   // #trail in the address opens trail directly, so a project can be shared
