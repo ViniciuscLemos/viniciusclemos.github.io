@@ -120,6 +120,28 @@ function neighbours(project) {
 
 // the details of one project, in a <dialog>: the browser already handles Esc, keeps the
 // focus inside and gives it back to the card when it closes
+// "3 days ago" / "há 3 dias", from the last push GitHub has for the repository
+export function ago(iso, now = Date.now(), language = 'en') {
+  const days = Math.floor((now - new Date(iso).getTime()) / 86_400_000);
+  const words = new Intl.RelativeTimeFormat(language === 'pt' ? 'pt-BR' : 'en', { numeric: 'auto' });
+  if (days < 30) return words.format(-days, 'day');
+  if (days < 365) return words.format(-Math.floor(days / 30), 'month');
+  return words.format(-Math.floor(days / 365), 'year');
+}
+
+// asked once per repository per visit; the public API allows 60 an hour, plenty for one person
+const pushed = new Map();
+function lastPush(repo) {
+  const path = new URL(repo).pathname;
+  if (!pushed.has(path)) {
+    pushed.set(path, fetch(`https://api.github.com/repos${path}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => r?.pushed_at ?? null)
+      .catch(() => null));
+  }
+  return pushed.get(path);
+}
+
 const dialog = document.getElementById('project-dialog');
 let shown = null;
 
@@ -152,6 +174,7 @@ function openProject(project, { push = true } = {}) {
       el('h3', {}, t('interesting')),
       el('ul', { className: 'highlights' }, ...p.highlights.map((h) => el('li', {}, h))),
       stackLine(p.stack),
+      updatedLine(project),
       // only the ones on Render's free plan sleep; GitHub Pages answers right away
       p.live?.includes('onrender.com') ? el('p', { className: 'note' }, t('wakeUp')) : null,
       links,
@@ -162,6 +185,15 @@ function openProject(project, { push = true } = {}) {
   if (push && location.hash !== `#${project.id}`) history.pushState(null, '', `${location.search}#${project.id}`);
   if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
+}
+
+// empty until GitHub answers, and stays empty if it doesn't: the rest of the dialog doesn't wait
+function updatedLine(project) {
+  const line = el('p', { className: 'updated' });
+  lastPush(project.repo).then((iso) => {
+    if (iso && shown === project) line.textContent = t('updated')(ago(iso, Date.now(), lang));
+  });
+  return line;
 }
 
 dialog.addEventListener('close', () => {

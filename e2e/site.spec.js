@@ -47,6 +47,23 @@ test('the details walk to the next project, by button or arrow key, inside the f
   await expect(page).toHaveURL(/#trail$/);
 });
 
+test('the details say when the code last changed, from GitHub', async ({ page }) => {
+  const twoDaysAgo = new Date(Date.now() - 2 * 86_400_000 - 3_600_000).toISOString();
+  await page.route('https://api.github.com/repos/**', (route) =>
+    route.fulfill({ json: { pushed_at: twoDaysAgo } }));
+  await page.goto('/#trail');
+  await expect(page.locator('dialog .updated')).toHaveText('Last change to the code: 2 days ago');
+  await page.goto('/?lang=pt#trail');
+  await expect(page.locator('dialog .updated')).toHaveText('Última mudança no código: anteontem');
+});
+
+test('without an answer from GitHub the line just stays out', async ({ page }) => {
+  await page.route('https://api.github.com/repos/**', (route) => route.fulfill({ status: 403, json: {} }));
+  await page.goto('/#trail');
+  await expect(page.locator('dialog h2')).toContainText('trail');
+  await expect(page.locator('dialog .updated')).toBeHidden();
+});
+
 test('a project without a live site only links to the code', async ({ page }) => {
   await page.goto('/#recon');
   const dialog = page.getByRole('dialog', { name: /recon/ });
