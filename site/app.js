@@ -216,11 +216,23 @@ addEventListener('popstate', fromAddress);
 // into their new place (the FLIP trick: measure, change, then animate from the old spot)
 const grid = document.getElementById('project-grid');
 const count = document.getElementById('filter-count');
-let current = 'all';
+// the filter lives in the address too (?tag=java), so "just the Java ones" can be sent as a link
+const fromLink = new URLSearchParams(location.search).get('tag');
+let current = TAGS.some(([tag]) => tag === fromLink) ? fromLink : 'all';
 const buttons = TAGS.map(([tag]) => el('button', { type: 'button', dataset: { tag }, onclick: () => filter(tag) }));
+
+// changes one ?key= in the address and keeps the rest (the other key and an open #project)
+function setQuery(key, value) {
+  const params = new URLSearchParams(location.search);
+  if (value) params.set(key, value);
+  else params.delete(key);
+  const query = params.toString();
+  history.replaceState(null, '', `${location.pathname}${query ? `?${query}` : ''}${location.hash}`);
+}
 
 function filter(tag, { animate = true } = {}) {
   current = tag;
+  setQuery('tag', tag === 'all' ? null : tag);
   const items = [...grid.children];
   const before = new Map(items.map((li) => [li, li.getBoundingClientRect()]));
   let visible = 0;
@@ -305,7 +317,7 @@ document.getElementById('lang').addEventListener('click', () => {
   }
   // a ?lang= in the address would win on the next visit, so it follows the switch
   if (new URLSearchParams(location.search).has('lang')) {
-    history.replaceState(null, '', `?lang=${lang}${location.hash}`);
+    setQuery('lang', lang);
   }
   render();
 });

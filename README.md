@@ -24,7 +24,7 @@ Each card opens the project in a `<dialog>`: a bigger screenshot, what was inter
 
 ![The details of trail: screenshot, description and what was interesting](docs/details.png)
 
-Above the cards, buttons filter them by what they're made with (Java, Python, TypeScript, AI...). The cards that stay slide into their new places instead of jumping: each one is measured before and after the change and animated from where it was (the FLIP technique).
+Above the cards, buttons filter them by what they're made with (Java, Python, TypeScript, AI...). The filter goes in the address too, so `?tag=java` is a link that opens with only the Java projects, to send to someone hiring for Java. The cards that stay slide into their new places instead of jumping: each one is measured before and after the change and animated from where it was (the FLIP technique).
 
 ### English and Portuguese
 

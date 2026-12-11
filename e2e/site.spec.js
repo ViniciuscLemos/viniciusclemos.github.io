@@ -91,6 +91,20 @@ test('filters the projects by what they are made with', async ({ page }) => {
   await expect(page.locator('#filter-count')).toHaveText('');
 });
 
+test('the filter goes in the address, so it can be sent as a link', async ({ page }) => {
+  await page.goto('/?tag=java');
+  await expect(page.locator('#project-grid .card:visible')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'Java', exact: true })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByRole('button', { name: 'Python' }).click();
+  await expect(page).toHaveURL(/\?tag=python$/);
+  await page.getByRole('button', { name: 'All' }).click();
+  await expect(page).toHaveURL(/\/$/);
+  // a tag that doesn't exist just shows everything
+  await page.goto('/?tag=cobol');
+  await expect(page.locator('#project-grid .card:visible')).toHaveCount(10);
+});
+
 test('switches to Portuguese and remembers it', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Ler em português' }).click();
