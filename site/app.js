@@ -142,6 +142,32 @@ function lastPush(repo) {
   return pushed.get(path);
 }
 
+// "TypeScript 81% · CSS 12% · HTML 7%" from GitHub's bytes per language: the three biggest,
+// leaving out what doesn't reach 1%, so a stray shell script doesn't look like part of the stack
+export function languageShare(bytes) {
+  const entries = Object.entries(bytes ?? {}).filter(([, n]) => Number.isFinite(n) && n > 0);
+  const total = entries.reduce((sum, [, n]) => sum + n, 0);
+  return entries
+    .map(([name, n]) => [name, Math.round((n / total) * 100)])
+    .filter(([, percent]) => percent >= 1)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name, percent]) => `${name} ${percent}%`)
+    .join(' · ');
+}
+
+const languages = new Map();
+function repoLanguages(repo) {
+  const path = new URL(repo).pathname;
+  if (!languages.has(path)) {
+    languages.set(path, fetch(`https://api.github.com/repos${path}/languages`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => (r && typeof r === 'object' ? languageShare(r) : ''))
+      .catch(() => ''));
+  }
+  return languages.get(path);
+}
+
 const dialog = document.getElementById('project-dialog');
 let shown = null;
 
@@ -174,6 +200,7 @@ function openProject(project, { push = true } = {}) {
       el('h3', {}, t('interesting')),
       el('ul', { className: 'highlights' }, ...p.highlights.map((h) => el('li', {}, h))),
       stackLine(p.stack),
+      languagesLine(project),
       updatedLine(project),
       // only the ones on Render's free plan sleep; GitHub Pages answers right away
       p.live?.includes('onrender.com') ? el('p', { className: 'note' }, t('wakeUp')) : null,
@@ -192,6 +219,15 @@ function updatedLine(project) {
   const line = el('p', { className: 'updated' });
   lastPush(project.repo).then((iso) => {
     if (iso && shown === project) line.textContent = t('updated')(ago(iso, Date.now(), lang));
+  });
+  return line;
+}
+
+// same idea: filled in when GitHub answers, and the stack line above is enough if it doesn't
+function languagesLine(project) {
+  const line = el('p', { className: 'languages' });
+  repoLanguages(project.repo).then((share) => {
+    if (share && shown === project) line.textContent = t('languages')(share);
   });
   return line;
 }

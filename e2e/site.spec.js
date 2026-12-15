@@ -57,11 +57,21 @@ test('the details say when the code last changed, from GitHub', async ({ page })
   await expect(page.locator('dialog .updated')).toHaveText('Última mudança no código: anteontem');
 });
 
-test('without an answer from GitHub the line just stays out', async ({ page }) => {
+test('the details split the code by language, from GitHub', async ({ page }) => {
+  await page.route('https://api.github.com/repos/**/languages', (route) =>
+    route.fulfill({ json: { TypeScript: 81_000, CSS: 11_600, HTML: 7_000, Shell: 400, Dockerfile: 100 } }));
+  await page.goto('/#trail');
+  await expect(page.locator('dialog .languages')).toHaveText('The code by language: TypeScript 81% · CSS 12% · HTML 7%');
+  await page.goto('/?lang=pt#trail');
+  await expect(page.locator('dialog .languages')).toHaveText('O código por linguagem: TypeScript 81% · CSS 12% · HTML 7%');
+});
+
+test('without an answer from GitHub the lines just stay out', async ({ page }) => {
   await page.route('https://api.github.com/repos/**', (route) => route.fulfill({ status: 403, json: {} }));
   await page.goto('/#trail');
   await expect(page.locator('dialog h2')).toContainText('trail');
   await expect(page.locator('dialog .updated')).toBeHidden();
+  await expect(page.locator('dialog .languages')).toBeHidden();
 });
 
 test('a project without a live site only links to the code', async ({ page }) => {
