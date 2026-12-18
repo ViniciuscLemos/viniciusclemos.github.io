@@ -24,7 +24,7 @@ Each card opens the project in a `<dialog>`: a bigger screenshot, what was inter
 
 ![The details of trail: screenshot, description and what was interesting](docs/details.png)
 
-Above the cards, buttons filter them by what they're made with (Java, Python, TypeScript, AI...). The filter goes in the address too, so `?tag=java` is a link that opens with only the Java projects, to send to someone hiring for Java. The cards that stay slide into their new places instead of jumping: each one is measured before and after the change and animated from where it was (the FLIP technique).
+Above the cards, buttons filter them by what they're made with (Java, Python, TypeScript, AI...). The filter goes in the address too, so `?tag=java` is a link that opens with only the Java projects, to send to someone hiring for Java. Next to the buttons there's a search box: it looks in everything written about each project, in English and Portuguese, accents or not, so "postgres", "QR code" or "agendamento" leave only the projects that have it, and it goes in the address as `?q=`. The cards that stay slide into their new places instead of jumping: each one is measured before and after the change and animated from where it was (the FLIP technique).
 
 ### English and Portuguese
 

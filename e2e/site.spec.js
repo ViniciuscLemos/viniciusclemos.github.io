@@ -115,6 +115,35 @@ test('the filter goes in the address, so it can be sent as a link', async ({ pag
   await expect(page.locator('#project-grid .card:visible')).toHaveCount(10);
 });
 
+test('searches the projects by any word written about them', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('#project-grid .card:visible');
+  const search = page.getByRole('searchbox', { name: 'Search the projects' });
+  await search.fill('double booking');
+  await expect(cards).toHaveCount(1);
+  await expect(page.getByRole('button', { name: 'booking-system' })).toBeVisible();
+  await expect(page.locator('#filter-count')).toHaveText('1 of 10');
+  await expect(page).toHaveURL(/\?q=double\+booking$/);
+
+  // the Portuguese text counts too, with or without accents
+  await search.fill('agendamento');
+  await expect(cards).toHaveCount(1);
+  await search.fill('nothing like this anywhere');
+  await expect(cards).toHaveCount(0);
+  await expect(page.locator('#filter-count')).toHaveText('No project has that. Try another word or All.');
+
+  // together with the tag, and from a link
+  await page.goto('/?tag=java&q=postgres');
+  await expect(search).toHaveValue('postgres');
+  await expect(cards).toHaveCount(1);
+  await page.getByRole('button', { name: 'All' }).click();
+  await expect(page).toHaveURL(/\?q=postgres$/);
+  await search.fill('');
+  await expect(cards).toHaveCount(10);
+  await expect(page.locator('#filter-count')).toHaveText('');
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test('switches to Portuguese and remembers it', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Ler em português' }).click();

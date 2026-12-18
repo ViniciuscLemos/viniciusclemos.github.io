@@ -34,7 +34,7 @@ function card(project, index) {
   const img = el('img', { src: p.image, alt: p.alt, loading: 'lazy', decoding: 'async', width: 1280, height: 720 });
   const item = el(
     'li',
-    { className: 'reveal', dataset: { tags: p.tags.join(' ') } },
+    { className: 'reveal', dataset: { tags: p.tags.join(' '), id: p.id } },
     el(
       'article',
       { className: 'card' },
@@ -93,7 +93,23 @@ function copyLink(project) {
 
 // the projects the grid shows now (the filter counts), in order, to walk through them
 // without closing the details
-const showing = () => FEATURED.filter((p) => current === 'all' || p.tags.includes(current));
+const showing = () => FEATURED.filter((p) => (current === 'all' || p.tags.includes(current)) && matches(p, query));
+
+// lower case and without accents, so "migracao" finds "migração"
+const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// the search looks in everything written about a project, in both languages, so "postgres",
+// "QR code" or "agendamento" all work. Every word has to be there, in any order
+export function matches(project, search) {
+  const words = plain(search ?? '').split(/\s+/).filter(Boolean);
+  if (!words.length) return true;
+  const { pt = {} } = project;
+  const text = plain([
+    project.name, project.tagline, project.description, ...project.highlights, ...project.stack,
+    pt.tagline, pt.description, ...(pt.highlights ?? []),
+  ].filter(Boolean).join(' '));
+  return words.every((word) => text.includes(word));
+}
 
 function step(project, by) {
   const list = showing();
@@ -255,6 +271,14 @@ const count = document.getElementById('filter-count');
 // the filter lives in the address too (?tag=java), so "just the Java ones" can be sent as a link
 const fromLink = new URLSearchParams(location.search).get('tag');
 let current = TAGS.some(([tag]) => tag === fromLink) ? fromLink : 'all';
+// a word to look for in the projects, kept in the address as ?q= like the tag
+const search = document.getElementById('project-search');
+let query = (new URLSearchParams(location.search).get('q') ?? '').slice(0, 60);
+search.value = query;
+search.addEventListener('input', () => {
+  query = search.value;
+  filter(current);
+});
 const buttons = TAGS.map(([tag]) => el('button', { type: 'button', dataset: { tag }, onclick: () => filter(tag) }));
 
 // changes one ?key= in the address and keeps the rest (the other key and an open #project)
@@ -269,16 +293,19 @@ function setQuery(key, value) {
 function filter(tag, { animate = true } = {}) {
   current = tag;
   setQuery('tag', tag === 'all' ? null : tag);
+  setQuery('q', query.trim() || null);
   const items = [...grid.children];
   const before = new Map(items.map((li) => [li, li.getBoundingClientRect()]));
   let visible = 0;
   for (const li of items) {
-    const match = tag === 'all' || li.dataset.tags.split(' ').includes(tag);
+    const project = FEATURED.find((p) => p.id === li.dataset.id);
+    const match = (tag === 'all' || li.dataset.tags.split(' ').includes(tag)) && matches(project, query);
     li.hidden = !match;
     if (match) visible++;
   }
   buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tag === tag)));
-  count.textContent = tag === 'all' ? '' : t('shownOf')(visible, items.length);
+  const narrowed = tag !== 'all' || query.trim();
+  count.textContent = !narrowed ? '' : visible ? t('shownOf')(visible, items.length) : t('noMatch');
   if (!animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   for (const li of items) {
     if (li.hidden) continue;
@@ -321,6 +348,7 @@ function render({ first = false } = {}) {
   document.querySelectorAll('[data-i18n-label]').forEach((node) => {
     node.setAttribute('aria-label', words[node.dataset.i18nLabel]);
   });
+  search.placeholder = words.searchHint;
   const toggle = document.getElementById('lang');
   toggle.textContent = words.langButton;
   toggle.setAttribute('aria-label', words.langLabel);
