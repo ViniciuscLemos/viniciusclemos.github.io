@@ -35,6 +35,18 @@ test('a project can be shared by its link', async ({ page, context }) => {
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/\/\?lang=pt#trail$/);
 });
 
+test('the email can be copied, for computers with no mail app', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  const contact = page.locator('#contact');
+  await contact.getByRole('button', { name: 'Copy the email' }).click();
+  await expect(contact.getByRole('button', { name: 'Email copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await contact.locator('#email').innerText());
+  // the words come back, in the language of the page
+  await page.getByRole('button', { name: 'Ler em português' }).click();
+  await expect(contact.getByRole('button', { name: 'Copiar o email' })).toBeVisible();
+});
+
 test('the details walk to the next project, by button or arrow key, inside the filter', async ({ page }) => {
   await page.goto('/#trail');
   await expect(page.getByRole('dialog', { name: 'trail' })).toBeVisible();

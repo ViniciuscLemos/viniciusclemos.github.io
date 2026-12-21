@@ -74,22 +74,32 @@ function moreItem(project) {
 function copyLink(project) {
   const button = el('button', { type: 'button', className: 'button ghost' }, t('copyLink'));
   const said = el('span', { className: 'sr-only', role: 'status' });
+  copies(button, said, () => `${location.origin}${location.pathname}${lang === 'pt' ? '?lang=pt' : ''}#${project.id}`, 'copyLink', 'copied');
+  return el('span', {}, button, said);
+}
+
+// puts the text on the clipboard and says so on the button for two seconds. Without a
+// clipboard (an old browser, or not allowed) nothing happens: the link or the address is on screen
+function copies(button, said, text, label, done) {
   button.addEventListener('click', async () => {
-    const url = `${location.origin}${location.pathname}${lang === 'pt' ? '?lang=pt' : ''}#${project.id}`;
     try {
-      await navigator.clipboard.writeText(url);
-      button.textContent = t('copied');
-      said.textContent = t('copied');
+      await navigator.clipboard.writeText(text());
+      button.textContent = t(done);
+      said.textContent = t(done);
       setTimeout(() => {
-        button.textContent = t('copyLink');
+        button.textContent = t(label);
         said.textContent = '';
       }, 2000);
     } catch {
-      // no clipboard (an old browser, or not allowed): the address bar has the same link
+      // nothing to do
     }
   });
-  return el('span', {}, button, said);
 }
+
+// the email link needs a mail app set up, and on a lot of work computers there's none: clicking
+// it does nothing. Copying the address works anywhere
+const email = document.getElementById('email');
+copies(document.getElementById('copy-email'), document.getElementById('copy-email-status'), () => email.textContent.trim(), 'copyEmail', 'emailCopied');
 
 // the projects the grid shows now (the filter counts), in order, to walk through them
 // without closing the details

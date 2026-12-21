@@ -26,6 +26,10 @@ Each card opens the project in a `<dialog>`: a bigger screenshot, what was inter
 
 Above the cards, buttons filter them by what they're made with (Java, Python, TypeScript, AI...). The filter goes in the address too, so `?tag=java` is a link that opens with only the Java projects, to send to someone hiring for Java. Next to the buttons there's a search box: it looks in everything written about each project, in English and Portuguese, accents or not, so "postgres", "QR code" or "agendamento" leave only the projects that have it, and it goes in the address as `?q=`. The cards that stay slide into their new places instead of jumping: each one is measured before and after the change and animated from where it was (the FLIP technique).
 
+### Getting in touch
+
+The contact section has the email as a link and, next to it, a button that copies it. A `mailto:` link needs a mail app set up, and on a lot of work computers there isn't one, so clicking it does nothing; copying works anywhere. The button says "Email copied" for two seconds, and a hidden status line says it to screen readers too.
+
 ### English and Portuguese
 
 The button next to the menu switches the whole page, projects included, between English and Portuguese. A link with `?lang=pt` opens it in Portuguese (handy for sharing with Brazilian recruiters), and without it the page follows what the visitor picked before or the browser's language. The fixed text is marked with `data-i18n` and comes from [`site/i18n.js`](site/i18n.js); each project carries its Portuguese text next to the English one.
