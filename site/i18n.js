@@ -50,6 +50,8 @@ export const UI = {
     paused: 'paused',
     footer: 'Made by hand, no framework.',
     source: 'Source',
+    lostTitle: 'Nothing here',
+    lostText: "This address doesn't exist, or it moved. The projects are all on the main page.",
   },
   pt: {
     title: 'Vinicius Lemos · Desenvolvedor full-stack',
@@ -99,6 +101,8 @@ export const UI = {
     paused: 'pausado',
     footer: 'Feito à mão, sem framework.',
     source: 'Código',
+    lostTitle: 'Não tem nada aqui',
+    lostText: 'Esse endereço não existe, ou mudou. Os projetos estão todos na página principal.',
   },
 };
 

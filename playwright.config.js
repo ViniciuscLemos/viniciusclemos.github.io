@@ -1,7 +1,7 @@
 // @ts-check
 const { defineConfig, devices } = require('@playwright/test');
 
-// The site is static, so a plain file server is enough to test it.
+// The site is static, so a small file server is enough to test it.
 const PORT = 4340;
 
 module.exports = defineConfig({
@@ -18,7 +18,7 @@ module.exports = defineConfig({
     use: { ...project.use, channel: process.env.CI ? undefined : 'msedge' },
   })),
   webServer: {
-    command: `python -m http.server ${PORT} --directory site`,
+    command: `python e2e/serve.py ${PORT}`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
   },

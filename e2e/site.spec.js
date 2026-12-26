@@ -217,6 +217,33 @@ test('with reduced motion everything is simply there', async ({ page }) => {
   await expect(page.locator('#contact h2')).toHaveCSS('opacity', '1');
 });
 
+test('an address that names a project goes to it, and any other gets a page of its own', async ({ page }) => {
+  await page.route('https://github.com/**', (route) => route.fulfill({ contentType: 'text/html', body: 'the code' }));
+
+  // waitForURL also waits for the page to finish loading, so the next address doesn't cut it short
+  await page.goto('/trail');
+  await page.waitForURL(/\/#trail$/);
+  await expect(page.getByRole('dialog', { name: 'trail' })).toBeVisible();
+  // by the name of the repo too, keeping the language that was in the link
+  await page.goto('/url-shortener/?lang=pt');
+  await page.waitForURL(/\/\?lang=pt#trail$/);
+  // one that isn't on a card goes straight to its code
+  await page.goto('/todo-list');
+  await page.waitForURL('https://github.com/ViniciuscLemos/todo-list');
+
+  await page.goto('/a/b/nothing');
+  await expect(page.getByRole('heading', { name: 'Nothing here' })).toBeVisible();
+  for (const scheme of ['dark', 'light']) {
+    await page.emulateMedia({ colorScheme: scheme });
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+    expect(results.violations.map((v) => `${scheme}: ${v.id}`)).toEqual([]);
+  }
+  await page.goto('/a/b/nothing?lang=pt');
+  await expect(page.getByRole('heading', { name: 'Não tem nada aqui' })).toBeVisible();
+  await page.getByRole('link', { name: 'Ver os projetos' }).click();
+  await expect(page).toHaveURL(/\/#projects$/);
+});
+
 test('no accessibility problems and nothing wider than the screen', async ({ page }) => {
   for (const scheme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });

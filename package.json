@@ -3,7 +3,7 @@
   "private": true,
   "description": "My portfolio site: projects, about and contact, with scroll animations. Plain HTML, CSS and JS.",
   "scripts": {
-    "serve": "python -m http.server 4340 --directory site",
+    "serve": "python e2e/serve.py 4340",
     "e2e": "playwright test"
   },
   "devDependencies": {
