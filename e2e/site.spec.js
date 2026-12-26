@@ -231,10 +231,11 @@ test('an address that names a project goes to it, and any other gets a page of i
   await page.goto('/todo-list');
   await page.waitForURL('https://github.com/ViniciuscLemos/todo-list');
 
-  await page.goto('/a/b/nothing');
-  await expect(page.getByRole('heading', { name: 'Nothing here' })).toBeVisible();
   for (const scheme of ['dark', 'light']) {
-    await page.emulateMedia({ colorScheme: scheme });
+    // loaded again in each theme: switching with the page open catches the colors halfway
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+    await page.goto('/a/b/nothing');
+    await expect(page.getByRole('heading', { name: 'Nothing here' })).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
     expect(results.violations.map((v) => `${scheme}: ${v.id}`)).toEqual([]);
   }
