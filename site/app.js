@@ -28,6 +28,11 @@ const local = (project) => (lang === 'pt' ? { ...project, ...project.pt } : proj
 // "Java 21 / Spring Boot 4 / PostgreSQL", the way it would be written in a notebook
 const stackLine = (stack) => el('p', { className: 'stack' }, stack.join(' / '));
 
+// on paper there's nothing to click, so each project carries its addresses written out.
+// Only the print styles show them
+const printedLinks = (p) =>
+  el('p', { className: 'printed' }, ...[p.live, p.repo].filter(Boolean).map((url) => el('a', { href: url }, url.replace(/^https:\/\/|\/$/g, ''))));
+
 function card(project, index) {
   const p = local(project);
   const status = p.status ? el('span', { className: 'status' }, `[${t(p.status)}]`) : null;
@@ -47,6 +52,7 @@ function card(project, index) {
         el('h3', {}, el('button', { type: 'button', className: 'open', onclick: () => openProject(project) }, p.name), status),
         el('p', { className: 'tagline' }, p.tagline),
         stackLine(p.stack),
+        printedLinks(p),
       ),
     ),
   );

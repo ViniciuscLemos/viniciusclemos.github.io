@@ -245,6 +245,32 @@ test('an address that names a project goes to it, and any other gets a page of i
   await expect(page).toHaveURL(/\/#projects$/);
 });
 
+test('printed, every project is there with its address, in black on white', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/?tag=java');
+  const cards = page.locator('#project-grid > li:visible');
+  const java = await cards.count();
+  expect(java).toBeLessThan(10);
+  await expect(page.locator('.printed').first()).toBeHidden();
+
+  await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
+  await expect(page.locator('.top')).toBeHidden();
+  await expect(page.locator('#filters')).toBeHidden();
+  await expect(page.locator('.hero').getByText('@gmail.com')).toBeVisible();
+  // the filter still counts
+  await expect(cards).toHaveCount(java);
+  await expect(page.getByText('github.com/ViniciuscLemos/booking-system', { exact: true })).toBeVisible();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  // nobody scrolled down to these, so on screen they'd still be see-through
+  for (const part of ['#more-list li', '.about .reveal']) await expect(page.locator(part).last()).toHaveCSS('opacity', '1');
+
+  // with a project open, only that one
+  await page.goto('/#trail');
+  await expect(page.locator('#project-grid')).toBeHidden();
+  await expect(page.locator('.dialog-text h2')).toBeVisible();
+  await expect(page.locator('.neighbours')).toBeHidden();
+});
+
 test('no accessibility problems and nothing wider than the screen', async ({ page }) => {
   for (const scheme of ['dark', 'light']) {
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });

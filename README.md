@@ -26,6 +26,10 @@ Each card opens the project in a `<dialog>`: a bigger screenshot, what was inter
 
 Above the cards, buttons filter them by what they're made with (Java, Python, TypeScript, AI...). The filter goes in the address too, so `?tag=java` is a link that opens with only the Java projects, to send to someone hiring for Java. Next to the buttons there's a search box: it looks in everything written about each project, in English and Portuguese, accents or not, so "postgres", "QR code" or "agendamento" leave only the projects that have it, and it goes in the address as `?q=`. The cards that stay slide into their new places instead of jumping: each one is measured before and after the change and animated from where it was (the FLIP technique).
 
+### On paper
+
+Some applications only take a PDF. Printing the page (or saving it as one) gives a short portfolio instead of a broken screenshot of a website: black on white even in dark mode, no menu or pictures, two columns of projects with the addresses written out, since paper can't be clicked. The filter that is on counts, so `?tag=java` prints only the Java ones, and with a project open only that project goes to the printer.
+
 ### A wrong address
 
 Shortlist and Overlog live at `/shortlist` and `/overlog`, so it's natural to try `/trail` too, which has no page there. [`site/404.html`](site/404.html) looks at the address first: if it names a project, by its name or its repo's, it opens that project here (or the code, for the ones without a card). Anything else gets a short page with the way back, in the visitor's language.

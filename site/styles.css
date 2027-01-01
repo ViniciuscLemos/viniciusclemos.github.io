@@ -583,6 +583,12 @@ dialog img {
   text-align: right;
 }
 
+/* the addresses of each project, for the printed page */
+.printed,
+.paper-only {
+  display: none;
+}
+
 /* about */
 .about-grid {
   display: grid;
@@ -680,5 +686,169 @@ footer {
   .js .reveal {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Printed or saved as a PDF, to attach to an application: black on white whatever the theme,
+   no screenshots, and the addresses written out. The filter that is on counts, and with a
+   project open only that project is printed. */
+@media print {
+  @page {
+    margin: 15mm;
+  }
+
+  :root {
+    --paper: #fff;
+    --paper-2: #fff;
+    --card: #fff;
+    --ink: #000;
+    --muted: #444;
+    --line: #bbb;
+    --accent: #b23a0e;
+    color-scheme: light;
+  }
+
+  body {
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+
+  .skip,
+  .progress,
+  .top,
+  .filters,
+  .card .shot,
+  .hero .actions a[href^='#'],
+  #projects .section-lead,
+  .contact,
+  .close,
+  .neighbours,
+  .dialog-text .note,
+  button.button,
+  footer {
+    display: none;
+  }
+
+  /* what wasn't scrolled to yet would come out blank */
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .hero {
+    padding: 0 0 14pt;
+  }
+
+  h1 {
+    font-size: 34pt;
+    margin: 4pt 0 8pt;
+  }
+
+  .lead {
+    font-size: 12pt;
+    max-width: none;
+  }
+
+  .meta,
+  .actions {
+    margin-top: 8pt;
+  }
+
+  .section {
+    padding: 16pt 0 0;
+  }
+
+  h2 {
+    font-size: 18pt;
+    break-after: avoid;
+  }
+
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 12pt 20pt;
+  }
+
+  .grid li,
+  .more li {
+    break-inside: avoid;
+  }
+
+  .card .body {
+    padding-top: 0;
+    gap: 1pt;
+  }
+
+  .card h3 {
+    font-size: 13pt;
+  }
+
+  .stack {
+    margin-top: 0;
+    padding-top: 2pt;
+  }
+
+  .printed {
+    display: block;
+    margin: 0;
+    font: 400 8pt/1.5 var(--mono);
+  }
+
+  .printed a {
+    display: block;
+    text-decoration: none;
+  }
+
+  .more a {
+    grid-template-columns: 11em 1fr auto;
+    padding: 5pt 0;
+  }
+
+  .about p {
+    font-size: 11pt;
+  }
+
+  .button,
+  .button.ghost {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .hero .paper-only {
+    display: inline-block;
+  }
+
+  .actions .button:not(.paper-only)::after {
+    content: ': ' attr(href);
+    font: 400 8.5pt var(--mono);
+  }
+
+  body:has(dialog[open]) main {
+    display: none;
+  }
+
+  dialog[open] {
+    position: static;
+    margin: 0;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    box-shadow: none;
+    overflow: visible;
+    animation: none;
+  }
+
+  .dialog-text {
+    padding: 14pt 0 0;
   }
 }
